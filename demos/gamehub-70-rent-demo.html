@@ -10725,6 +10725,13 @@ radial-gradient(ellipse 50% 22.5% at 15% -2%,rgba(41,18,48,.25),rgba(41,18,48,0)
 .nsbar .rconfig .seg{width:100%}
 .nsbar .rconfig .seg button{flex:1 1 0;text-align:center}
 #cfgscenario,.cfg-actions .tog,.cfg-actions .btn{display:none!important}
+#screen .rexpbar{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(var(--acr),.11);border:1px solid rgba(var(--acr),.34);display:grid;gap:10px}
+#screen .rexpbar-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#screen .rexpbar-hd b{font-size:14px;font-weight:700;color:var(--rf)}
+#screen .rexpbar-x{width:26px;height:26px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mut);display:grid;place-items:center;flex:none}
+#screen .rexpbar-x svg{width:14px;height:14px}
+#screen .rexpbar-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#screen .rexpbar-acts button{min-height:38px;border-radius:10px;font-size:13.5px;font-weight:700}
 #screen .rsort button svg{width:10px;height:15px;stroke:none}
 #screen .rtime svg{height:16px}
 #screen .rbenefits .rlink svg{height:16px}
@@ -20192,7 +20199,7 @@ function launcher(v){
  const near=v.near||(o.end&&o.end-clock()<=900000),rem=cred.code?Math.max(0,Math.ceil((cred.exp-clock())/1000)):0,hasC=!!(cred.code&&rem>0);
  const rRem=v.rCode?Math.max(0,Math.ceil((v.rExp-clock())/1000)):0,hasRC=!!(v.rCode&&rRem>0);
  const acc=cred.acc?'gh_rent_'+o.id:'gh_****_'+o.id,pwd=cred.pwd?'GH#2026!'+o.id:'••••••••••••';
- const top=`<div class="rlnhead"><div class="rlnprod">${pic(o.g)}<div><b>${title(o.g)}</b><small class="${near?'rwarn':'rgreen'}">${o.shortage?'权益已保留':v.step==='expired'?'租期已到期':near?'剩余不足 15 分钟':sub(o)}</small></div></div><span class="rcloudlock">云存档已关闭</span></div>`;
+ const top=`<div class="rlnhead"><div class="rlnprod">${pic(o.g)}<div><b>${title(o.g)}</b><small class="${near?'rwarn':'rgreen'}">${o.shortage?'权益已保留':v.step==='expired'?'租期已到期':near?'剩余不足 15 分钟':sub(o)}</small></div></div></div>`;
  if(o.shortage){
   return ['登录信息',`${top}<div class="rbox rlnalert"><b>暂无可用账号，权益已保留</b><p>当前账号池暂时无空闲账号，您的租号权益已为您保留，请稍后重试或前往订单查看。</p><div class="rline">${btn('detail:'+o.id,'查看订单','rsecondary')}${btn('lnretry:'+o.id,'重新取号','rprimary')}</div></div>`,'']
  }
@@ -20283,7 +20290,7 @@ function details(v){const o=by(v.id),key=o.k==='key',active=live(o),paid=o.state
    result=o.activation==='已激活'?'已激活到个人 Steam 账号。':o.activation==='激活失败'?'请在电脑上切换至个人 Steam 账号后重试。':o.activation==='激活中'?'正在添加到个人 Steam 游戏库，完成后将在此更新。':o.activation==='请切换账号'?'当前为租赁账号，请在电脑上切换到个人 Steam 账号再激活。':o.mode==='key'?'':'在电脑上登录同一盖世账号，使用个人 Steam 账号激活。租赁账号不可激活。';
   }else if(o.replaced){result='本单已并入后续权益，可在使用中的订单查看。'}else if(active&&o.shortage){result='暂无可用账号，权益已保留。请稍后在电脑上重新启动游戏。'}else if(active){
    result='电脑端登录同一盖世账号即可游玩。';
-   if(o.end&&o.end-clock()<=900000)result='权益即将到期，可升级单游戏永久。';
+   if(o.end&&o.end-clock()<=900000)result='体验即将到期，本地存档会保留在本机。';
   }else{
    result='试玩已结束，本地存档已保留。可购买单游戏永久'+(goods[o.g]?.[3]?'或正版 CDKey ':'')+'继续畅玩。';
    if(!valid(o.g))body+=trialEndUpsell(o.g);
@@ -20303,10 +20310,11 @@ function details(v){const o=by(v.id),key=o.k==='key',active=live(o),paid=o.state
    }
   }
  }
- const badge=pending?'<strong>剩余 '+payLeft(o)+'</strong>':(active&&o.end?'<div class="rline"><strong>'+sub(o)+'</strong>'+(own(o.g)===o&&o.end-clock()<=900000?btn('upgrade','升级永久'+ico('arrow'),'rlink rgreen'):'')+'</div>':'');
+ const nearBar=!key&&paid&&active&&o.end&&own(o.g)===o&&o.end-clock()<=900000&&!o.hideExpBar?`<div class="rexpbar"><div class="rexpbar-hd"><b>游玩体验如何，是否继续？</b>${btn('hideexpbar:'+o.id,ico('cross'),'rexpbar-x')}</div><div class="rexpbar-acts">${btn('upgrade','升级永久','rprimary')}${goods[o.g]?.[3]?btn('cdk:'+o.g,'购买游戏','rsecondary'):''}</div></div>`:'';
+ const badge=pending?'<strong>剩余 '+payLeft(o)+'</strong>':(active&&o.end?'<strong>'+sub(o)+'</strong>':'');
  const summary=`<div class="rhero rstatus"><div class="rline"><b>${s}</b>${badge}</div>${result?`<p>${result}</p>`:(!paid&&!pending&&o.state!=='checking'?'<p>该订单已关闭，未发放权益。</p>':'')}</div>`;
  const gameNotice=!key&&paid&&active&&gameTips[o.g]?`<div class="rgtip"><b>游戏提示</b><p>${esc(gameTips[o.g])}</p></div>`:'';
- return ['订单详情',`<div class="rsplit rdetail"><div>${summary}${product(o)}${gameNotice}${body}</div><div class="rbox">${key?row('适用范围','国区账号')+row('发货方式',desc(o)):o.end?row('到期时间',fmt(o.end)):''}${key&&o.mode==='activate'?row('收货账号',(steamAccs.find(x=>x.id===o.recvAcc)||steamAccs[0]).name):''}${row('订单编号','GH'+o.id)}${row('下单时间',fmt(o.created))}${row('支付方式',o.pay)}${o.paid?row('支付时间',fmtmd(o.paid)):''}${row(o.paid?'实付金额':'订单金额',m(o.price))}</div></div>`,action]}
+ return ['订单详情',`<div class="rsplit rdetail"><div>${summary}${nearBar}${product(o)}${gameNotice}${body}</div><div class="rbox">${key?row('适用范围','国区账号')+row('发货方式',desc(o)):o.end?row('到期时间',fmt(o.end)):''}${key&&o.mode==='activate'?row('收货账号',(steamAccs.find(x=>x.id===o.recvAcc)||steamAccs[0]).name):''}${row('订单编号','GH'+o.id)}${row('下单时间',fmt(o.created))}${row('支付方式',o.pay)}${o.paid?row('支付时间',fmtmd(o.paid)):''}${row(o.paid?'实付金额':'订单金额',m(o.price))}</div></div>`,action]}
 function care(v){const o=by(v.id),key=o.k==='key',exchange=v.ask==='换号',why=key?['无法激活','卡密已使用','其他问题']:exchange?['账号被顶','账号被封','无法登录']:[...(eligible(o)?['3 天无理由']:[]),'无法正常使用','其他履约异常'];
  if(!why.includes(v.why))v.why=why[0];
  return [key?'问题反馈':'申请售后',`<div class="rsplit rcare"><div>${product(o)}${key?'':`<h3>售后诉求</h3><div class="rpay">${['退款',...(live(o)?['换号']:[])].map(x=>btn('ask:'+x,x,v.ask===x?'picked':'')).join('')}</div>`}<h3>问题原因</h3>${why.map(x=>choose('why:'+x,x,x==='3 天无理由'?'支付后 3 天内且累计使用不满 30 分钟':'','',v.why===x)).join('')}</div><div><h3>问题说明</h3><textarea placeholder="${v.why==='3 天无理由'?'选填':'请描述遇到的问题，最多 300 字'}">${esc(v.note||'')}</textarea><small class="rn">${[...v.note||''].length}/300</small><p class="rhelp">${key?'卡密展示后不退款，反馈将由人工处理。':exchange?'审核通过后，下次在电脑上启动时换号，不退款。':'预计退款 '+m(o.price)+'，审核通过后原路退回。'}</p></div></div>`,btn('send','提交申请','rprimary',v.why!=='3 天无理由'&&!v.note?.trim())]}
@@ -20445,6 +20453,7 @@ function cmd(value){
  if(a==='bdot'){bannerIdx=+b;const bEl=scrollEl.querySelector('.rbanner');if(bEl)bEl.outerHTML=banner();return}
  if(a==='guide'){introSeen=true;mask='guide';draw(true);return}
  if(a==='policy'||a==='noreason'){mask='policy';draw(true);return}
+ if(a==='hideexpbar'){const t=by(b);if(t){t.hideExpBar=true;draw(true)}return}
  if(a==='playguide'){modalId=+b||v?.id||0;mask='playguide';draw(true);return}
  if(a==='dismiss'){mask='';if(!v)clear();else draw(true);return}
  if(a==='wall'||a==='rentals'){if(!signed()){cmGuard(()=>{refresh();cmd(value)});return}show({page:'rentals'});return}
