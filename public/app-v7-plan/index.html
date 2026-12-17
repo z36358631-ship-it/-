@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盖世游戏 7.0.0 之后版本规划</title>
+<style>
+:root{
+  --navy:#1b365d;--navy-soft:#eef3f9;--ink:#18202c;--ink-2:#3f4b5b;--muted:#6b7788;
+  --line:#e2e8f0;--bg:#f4f6f9;--card:#fff;
+  --red:#c9372c;--red-bg:#fef2f2;--green:#1f7a44;--green-bg:#f0fdf4;--amber:#b45309;--amber-bg:#fffbeb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;color:var(--ink);background:var(--bg);font-size:13.5px;line-height:1.58;-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:196px minmax(0,1fr);gap:22px;padding:18px 22px 54px;align-items:start}
+.aside{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 12px}
+.aside-title{font-size:13px;font-weight:700;color:var(--navy);padding:0 8px 9px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.aside a{display:block;padding:6px 9px;border-radius:5px;color:var(--ink-2);text-decoration:none;font-size:12.5px;margin-bottom:2px}
+.aside a:hover,.aside a.active{background:var(--navy-soft);color:var(--navy);font-weight:600}
+.aside-meta{margin-top:10px;padding:9px 8px 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
+
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px 30px 26px;scroll-margin-top:14px}
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.doc-head h1{margin:0;font-size:22px;color:var(--ink)}
+.doc-meta{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sec-h h2{margin:0;font-size:17.5px;color:var(--navy);font-weight:700}
+.sec-h .sub{font-size:12px;color:var(--muted)}
+h3{font-size:14px;font-weight:700;color:var(--ink);margin:18px 0 8px}
+
+.summary-bar{background:var(--navy-soft);border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:11px 14px;margin-bottom:14px;font-size:14px}
+.summary-bar b{color:var(--navy)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fafbfd}
+.kpi .val{font-size:21px;font-weight:800;line-height:1.2}
+.kpi .lbl{font-size:12.5px;font-weight:600;color:var(--ink);margin-top:4px}
+.kpi .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.align-card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fafbfd}
+.align-card .who{display:inline-block;font-size:11px;font-weight:700;color:var(--navy);background:var(--navy-soft);padding:1px 7px;border-radius:4px;margin-bottom:6px}
+.align-card h4{margin:0 0 5px;font-size:13.5px}
+.align-card p{margin:0;font-size:12.5px;color:var(--ink-2)}
+
+.glossary{display:flex;flex-direction:column;gap:5px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:11px 14px;margin-bottom:16px;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.glossary b{color:var(--navy)}
+
+.claim{display:flex;align-items:flex-start;gap:10px;background:#f8fafc;border-left:3.5px solid var(--navy);border-radius:0 6px 6px 0;padding:10px 14px;margin:20px 0 10px}
+.claim .num{flex-shrink:0;background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:4px;margin-top:1px}
+.claim .txt{font-size:13.8px;font-weight:700;color:var(--ink);line-height:1.5}
+.claim .sub-txt{display:block;font-size:12.5px;font-weight:400;color:var(--ink-2);margin-top:3px}
+
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:12.8px}
+th{background:#f1f5f9;color:var(--ink);font-weight:600;text-align:left;padding:8px 11px;border:1px solid var(--line);white-space:nowrap}
+td{padding:8px 11px;border:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:#fafbfd}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.c{text-align:center;white-space:nowrap}.nw{white-space:nowrap}
+.bad{color:var(--red);font-weight:700}.good{color:var(--green);font-weight:700}.amber{color:var(--amber);font-weight:700}.bold{font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:700;background:var(--navy-soft);color:var(--navy)}
+.badge.red{background:var(--red-bg);color:var(--red)}.badge.green{background:var(--green-bg);color:var(--green)}.badge.amber{background:var(--amber-bg);color:var(--amber)}
+
+.fig{border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff;margin:10px 0 14px;text-align:center}
+.fig img{max-width:100%;height:auto;display:block;margin:0 auto;cursor:zoom-in}
+.fig .cap{font-size:12px;color:var(--muted);margin-top:6px;text-align:left}
+
+/* 漏斗 */
+.funnel-box{background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0 14px}
+.f-row{display:flex;justify-content:center;margin:3px 0}
+.f-trap{color:#fff;text-align:center;padding:8px 18px;font-size:13px;clip-path:polygon(0 0,100% 0,97% 100%,3% 100%)}
+.f-trap small{display:block;font-size:11.5px;opacity:.95;line-height:1.45}
+.f-wall{display:flex;align-items:center;margin:6px auto;max-width:900px}
+.f-wall .line{flex:1;height:3px;background:var(--red);border-radius:2px}
+.f-wall .lbl{padding-left:12px;color:var(--red);font-weight:700;font-size:12.5px;flex-shrink:0;white-space:nowrap}
+.f-end{background:var(--navy);color:#fff;text-align:center;padding:9px 14px;border-radius:5px;font-size:13px;font-weight:700;margin-top:10px}
+
+/* 实机 Tab */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:5px 11px;border-radius:5px;font-size:12.5px;cursor:pointer;font-weight:600}
+.tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab-btn.ghost{margin-left:auto;color:var(--navy);background:var(--navy-soft);border-color:transparent}
+.shot-panel{display:none}.shot-panel.active,.shots-all .shot-panel{display:block;margin-bottom:10px}
+.shot-card{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.shot-card img{width:100%;height:auto;display:block;cursor:zoom-in;border-bottom:1px solid var(--line)}
+.shot-card .cap{padding:8px 12px;font-size:12.5px;color:var(--ink-2);background:#fafbfd}
+
+/* 宽敞通栏壁垒卡 */
+.moat-list{display:flex;flex-direction:column;gap:12px;margin:12px 0 16px}
+.moat-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:7px;padding:14px 18px}
+.moat-card.green{border-left-color:var(--green)}.moat-card.amber{border-left-color:var(--amber)}
+.moat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.moat-head h4{margin:0;font-size:14.5px}
+.moat-cols{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:16px;font-size:12.8px;color:var(--ink-2)}
+.mc-lbl{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+
+/* MVP 草图 */
+.mvp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:12px 0 16px}
+.mock-card{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.mock-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.mock-title b{color:var(--navy)}
+.phone{background:#111827;color:#f1f5f9;border-radius:10px;padding:11px 13px;font-size:11.8px;line-height:1.5}
+.phone-bar{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.08)}
+.split-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.stab{border-radius:6px;padding:7px 9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+.stab.free{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.stab.cloud{border-color:#f59e0b;background:rgba(245,158,11,.10)}
+.stab .st-t{font-weight:700;display:block;margin-bottom:2px}
+.stab .st-s{font-size:10.8px;color:#cbd5e1}
+.ui-banner{background:rgba(59,130,246,.16);border:1px solid rgba(96,165,250,.4);border-radius:6px;padding:6px 9px;font-size:11px;color:#dbeafe;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ui-modal{background:#1e293b;border:1px solid #ef4444;border-radius:7px;padding:9px 11px}
+.ui-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ui-btn{display:inline-block;padding:3px 8px;border-radius:4px;font-size:10.8px;font-weight:600;background:#334155;color:#f8fafc}
+.ui-btn.pri{background:#2563eb}.ui-btn.ok{background:#16a34a}.ui-btn.warn{background:#d97706}
+.ai-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ai-tier{padding:6px 8px;border-radius:5px;background:#fff;border:1px solid var(--line);font-size:11.5px;text-align:center}
+.ai-tier b{display:block;color:var(--navy)}
+
+details{border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin-top:10px;background:#fafbfd}
+summary{cursor:pointer;font-weight:600;font-size:12.8px;color:var(--navy)}
+
+.lightbox{position:fixed;inset:0;background:rgba(15,23,42,.84);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;cursor:zoom-out}
+.lightbox.open{display:flex}
+.lightbox img{max-width:94vw;max-height:92vh;border-radius:6px;background:#fff}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;padding:12px}
+  .aside{position:static}
+  .kpi-grid,.grid2,.grid3,.glossary,.moat-cols,.mvp-grid,.ai-tiers{grid-template-columns:1fr}
+}
+@media print{
+  .aside,.tabs,.lightbox{display:none !important}
+  .shell{display:block;padding:0}
+  body{background:#fff}
+  .sec{border:0;padding:12px 0;page-break-inside:avoid}
+  .shot-panel{display:block !important;margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="aside">
+    <div class="aside-title">汇报目录（按逻辑推进）</div>
+    <a href="#s1">1. 核心结论与对齐</a>
+    <a href="#s2">2. 数据复盘与三道墙</a>
+    <a href="#s3">3. 用户意见与站外测评</a>
+    <a href="#s4">4. 竞品实机与横评</a>
+    <a href="#s5">5. 壁垒、AI与租号整合</a>
+    <a href="#s6">6. 版本总表与MVP草图</a>
+    <div class="aside-meta">
+      <div>日期：2026-12-17</div>
+      <div>版本：7.0.1 → 7.3</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- 1. 核心结论与对齐事项 -->
+    <section class="sec" id="s1">
+      <div class="doc-head">
+        <h1>盖世游戏 7.0.0 之后版本规划</h1>
+        <div class="doc-meta">
+          <span>2026-12-17</span>
+          <span>数据：GA4 2026-04 ~ 12-15</span>
+          <span>版本：7.0.1 → 7.3</span>
+        </div>
+      </div>
+
+      <div class="summary-bar">
+        <b>主线结论：7.0 之后只抓一件事——让新用户首日顺利玩上第一款游戏（优先海外非 C 组，占海外启动 67%），同时稳住老用户时长下滑，把租号/CDKey、小鸡手柄与国内云游串成商业闭环。</b>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="val bad">11.8% vs 3.8%</div>
+          <div class="lbl">新用户首日(D0)玩上率</div>
+          <div class="hint">国内 11.8% ｜ 海外 3.8% ｜ C 组 1.8%</div>
+        </div>
+        <div class="kpi">
+          <div class="val bad">77.5% vs 14.2%</div>
+          <div class="lbl">海外本地导入 vs Steam 进游</div>
+          <div class="hint">本地包跑得通，Steam 路径卡死</div>
+        </div>
+        <div class="kpi">
+          <div class="val amber">9分38秒 → 8分02秒</div>
+          <div class="lbl">老用户人均日时长（9月 → 12月）</div>
+          <div class="hint">同口径降 16.6%，12月老客次日流失升至 60.7%</div>
+        </div>
+        <div class="kpi">
+          <div class="val amber">98.0%（1,503条）</div>
+          <div class="lbl">意见后台未回复（含62退款）</div>
+          <div class="hint">分级减负：自助拦截 + 批量回复，人工只盯 5% 退款</div>
+        </div>
+      </div>
+
+      <h3>需要确认的 3 个关键边界</h3>
+      <div class="grid3">
+        <div class="align-card">
+          <h4>1. 低端机拦截 &amp; 云游/租号分流</h4>
+          <p>0% 低端机 7.1 直接提示不支持（给串流入口）；无 Steam 号新客国内导「租号/CDKey + 正毛利云游」，海外不砸机房。</p>
+        </div>
+        <div class="align-card">
+          <h4>2. 在研项隔离保 7.1 主线</h4>
+          <p>PS5 串流、浅色模式、Xbox 云游留在各自开发分支，不合入 7.1 主线；7.1 端侧不上在线大模型。</p>
+        </div>
+        <div class="align-card">
+          <h4>3. 客诉止血 &amp; 内容供给</h4>
+          <p>7.0.1 意见后台改分级自动处理（人工只盯 5% 退款/高危）、补包体校验、站外测评周巡检；提前对接 7.2 官方 Demo 与租号/CDKey。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 数据复盘：4-12月趋势、新老拆解与三道墙 -->
+    <section class="sec" id="s2">
+      <div class="sec-h">
+        <h2>二、数据复盘：4–12 月趋势、新老拆解与三道墙</h2>
+        <span class="sub">先看客观数据：国内启动成功率持续走高；海外 8 个月未动，9–12 月新老用户时长双降</span>
+      </div>
+
+      <div class="glossary">
+        <div><b>海外 C 组：</b>印/巴/伊/土/阿/埃/摩/孟 8 国（新增最猛、低端机多，单列防拉低欧美/俄/巴主力区）。</div>
+        <div><b><code>first_open</code> 与卸载比：</b>卸载重装也会算新用户；“卸载 ÷ 首开”是当月区间比（含老客），非首日卸载率。</div>
+        <div><b>D0 体验成功率：</b>新客下载当天首开到玩成功的比例（国内 11.8% / 海外 3.8% / C 组 1.8%）。</div>
+        <div><b>人均日时长：</b>统一用日均口径（对应 GA 单日 7分34秒）；7 月底 6.1.0 改过统计方式，9–12 月同口径新老双降。</div>
+      </div>
+
+      <!-- 观点 1 -->
+      <div class="claim">
+        <span class="num">结论 1</span>
+        <div class="txt">
+          6.0 扩盘后稳在 21–23 万日活、国内启动成功率涨至 73%，但海外 8 个月原地踏步，且 9–12 月新老用户时长双降
+          <span class="sub-txt">图 1 已包含完整月度走势（不再重复列月度大表）；下面仅对图中两个关键异动做下钻说明：</span>
+        </div>
+      </div>
+
+      <div class="fig">
+        <img src="images/chart_apr_to_dec_trend.png" alt="4月至12月核心指标趋势" onclick="openZoom(this.src)">
+      </div>
+
+      <div class="note" style="margin-top:-4px;line-height:1.65">
+        • <b>下钻 1 · 11 月 DAU 激增与骤降：</b>11-19 ~ 11-22 日 DAU 从 20 万飙至 <b>31.7 万</b>（单日新增翻倍至 14.9 万），12-01 即摔回 20 万。<b>非口径变化、非发版</b>（主力均为 6.3.2），纯系海外 C 组脉冲自然新增（对比月初：印度 +14.8 万/+124%、摩洛哥 +306%、阿尔及利亚 +168%、土耳其 +107%，中美仅 +18%）；因低端机无包承接不住，退潮后一周内流失。<br>
+        • <b>下钻 2 · 时长下滑到底是谁的问题：</b>7 月底 6.1.0 改过统计口径，只看 9–12 月同口径——<b>老用户日时长降幅（-16.6%，9分38秒→8分02秒）大于新用户（-12.9%，6分20秒→5分31秒）</b>，说明不只是新客拉低大盘，老客粘性也在被竞品分流或体验磨损。
+      </div>
+
+      <!-- 观点 2 -->
+      <div class="claim">
+        <span class="num">结论 2</span>
+        <div class="txt">
+          国内「导入 + 免费下载 + 秒玩 + Steam」四轨并行，海外「导入 + 免费下载 + Steam」三轨（无云游），且 12 月新老用户流失同步抬头
+          <span class="sub-txt">图 2 展示 7–12 月国内外完整玩法路径占比与次日流失(D1)走势；下表补充「次周 W1 / 次月 M1」长周期流失下钻：</span>
+        </div>
+      </div>
+
+      <div class="fig">
+        <img src="images/chart_user_types_and_churn.png" alt="国内外4条用户路径占比与整体/新/老用户流失率趋势" onclick="openZoom(this.src)">
+      </div>
+
+      <div class="note" style="margin-top:-4px">
+        • <b>11 月四类路径规模（同用户可重叠）：</b>本地导入 <b>70.0 万</b>（国内 28.5 万/27.0% ｜ 海外 41.5 万/15.2%）｜站内免费下载 <b>47.5 万</b>（国内 14.7 万/14.0%，其中边下边玩 10.9 万/完成率 87% ｜ 海外 32.7 万/12.0%，边下边玩仅 0.5%/完成率 71%）｜Steam 绑定 <b>23.0 万</b>成功（国内点击 5.6 万/5.4%、库绑定成功 3.4 万/3.2% ｜ 海外绑定成功 21.0 万/7.7%）｜秒玩云游·仅国内 <b>11.9 万</b>（11.3%，海外无云游）；<code>game_source</code> 维度 7.0.1 补齐。
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>长周期流失下钻（1 − 留存）</th>
+              <th class="c">人群</th>
+              <th class="r">7月</th>
+              <th class="r">8月</th>
+              <th class="r">9月</th>
+              <th class="r">10月</th>
+              <th class="r">11月</th>
+              <th class="r">12月</th>
+              <th>下钻发现</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="bold nw" rowspan="3">次周流失（W1）</td>
+              <td class="c bold">整体</td>
+              <td class="r">68.5%</td><td class="r">72.7%</td><td class="r">70.0%</td><td class="r">70.7%</td><td class="r">72.8%</td><td class="r">71.4%</td>
+              <td>较 7 月走高约 3pp</td>
+            </tr>
+            <tr>
+              <td class="c">新用户</td>
+              <td class="r">80.2%</td><td class="r">82.7%</td><td class="r">80.8%</td><td class="r">81.4%</td><td class="r">81.8%</td><td class="r bad">82.3%</td>
+              <td>分区域：海外新客次周流失 <b>91.0%</b> vs 国内 85.9%</td>
+            </tr>
+            <tr>
+              <td class="c">老用户</td>
+              <td class="r">55.1%</td><td class="r">59.3%</td><td class="r">57.1%</td><td class="r">58.1%</td><td class="r">58.7%</td><td class="r">58.6%</td>
+              <td>7月 55.1% 抬升至 58.6%（+3.5pp）</td>
+            </tr>
+            <tr>
+              <td class="bold nw" rowspan="3">次月流失（M1）</td>
+              <td class="c bold">整体</td>
+              <td class="r">70.7%</td><td class="r bad">81.3%</td><td class="r">77.7%</td><td class="r">76.5%</td><td class="r">—</td><td class="r">—</td>
+              <td>8月峰值后回落但仍高于 7 月</td>
+            </tr>
+            <tr>
+              <td class="c">新用户</td>
+              <td class="r">82.2%</td><td class="r">87.0%</td><td class="r">85.1%</td><td class="r">83.7%</td><td class="r">—</td><td class="r">—</td>
+              <td>分区域：海外 <b>92–93%</b> vs 国内 86–88%</td>
+            </tr>
+            <tr>
+              <td class="c">老用户</td>
+              <td class="r">47.0%</td><td class="r bad">63.3%</td><td class="r">57.1%</td><td class="r">57.5%</td><td class="r">—</td><td class="r">—</td>
+              <td>老客次月流失较 7 月抬升约 <b>10pp</b>，与时长下滑互相印证</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 观点 3 -->
+      <div class="claim">
+        <span class="num">结论 3</span>
+        <div class="txt">
+          新用户首日卡在「登录点叉」与「进内核前折损」：同款 S25U 国行 78.6% vs 海外 29.6%，不是内核差异
+          <span class="sub-txt">海外并非没走到登录步，而是撞墙后直接点叉；且 6.3.2 国内外启动方式结构完全不同，海外大量用户还没进内核就卡死：</span>
+        </div>
+      </div>
+
+      <div class="funnel-box">
+        <div class="f-row"><div class="f-trap" style="width:86%;background:#26456b"><b>首次打开（D0 新用户）</b><small>占首开：国内 100% ｜ 海外 100% ｜ C 组 100%</small></div></div>
+        <div class="f-wall"><div class="line"></div><div class="lbl">← 第一墙：海外 28–33% 见登录弹窗直接点叉</div></div>
+        <div class="f-row"><div class="f-trap" style="width:76%;background:#4e6b8a"><b>登录成功（含 sign_up）</b><small>占首开：国内 58.2% ｜ 海外 48.2% ｜ C 组 49.7%（游客仅 1.1%）</small></div></div>
+        <div class="f-row"><div class="f-trap" style="width:66%;background:#d86c63"><b>点击启动</b><small>占首开：国内 36.4% ｜ 海外 33.8% ｜ C 组 36.2%<br>占上一步：国内 62.5% ｜ 海外 70.2% ｜ C 组 72.9%</small></div></div>
+        <div class="f-wall"><div class="line"></div><div class="lbl">← 第二墙：启动方式断层 / 没游戏 / Steam 阻塞（最大断点）</div></div>
+        <div class="f-row"><div class="f-trap" style="width:56%;background:#e3867d"><b>进入游戏会话</b><small>占首开：国内 16.8% ｜ 海外 7.2% ｜ C 组 4.3%<br>占上一步：国内 46.3% ｜ 海外 21.2% ｜ C 组 11.9%</small></div></div>
+        <div class="f-wall"><div class="line"></div><div class="lbl">← 第三墙：天玑/低端机适配 + 配置门槛</div></div>
+        <div class="f-row"><div class="f-trap" style="width:46%;background:#eeada6;color:#5c1914"><b>成功游玩</b><small style="color:#5c1914">占首开：国内 11.8% ｜ 海外 3.8% ｜ C 组 1.8%<br>占上一步：国内 69.8% ｜ 海外 53.0% ｜ C 组 42.6%</small></div></div>
+        <div class="f-end">D0 游戏体验成功率（占首开）：国内 11.8% ｜ 海外整体 3.8% ｜ 海外 C 组 1.8%（本地导入 77.5% vs Steam 14.2%）</div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>第一/二墙下钻（6.3.2 近 30 天）</th><th class="r">国内</th><th class="r">海外非 C 组</th><th class="r">海外 C 组</th><th>根因解释（对应后续 7.1 策略）</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="bold nw">登录弹窗见屏 / 主动点叉</td>
+              <td class="r">61.7% / <b class="good">5.5%</b></td>
+              <td class="r">82.7% / <b class="bad">28.4%</b></td>
+              <td class="r">84.2% / <b class="bad">33.2%</b></td>
+              <td>海外点叉率是国内 5–6 倍：无短信一键优势（0.5%）+ 还要过 Steam 登录页（40.9 万人）双重拦阻 → <b>7.1 改免盖世账号直玩</b></td>
+            </tr>
+            <tr>
+              <td class="bold nw">本地导入（占点击启动）</td>
+              <td class="r good">54.7%</td>
+              <td class="r">24.9%</td>
+              <td class="r bad">16.2%</td>
+              <td>国内一半以上有现成包直接进内核；海外大量用户点启动后手里没包 → <b>7.1 导入提首屏 + 租号/CDKey 承接</b></td>
+            </tr>
+            <tr>
+              <td class="bold nw">Steam 绑定（占点击启动）</td>
+              <td class="r">4.2%</td>
+              <td class="r">9.9%</td>
+              <td class="r">15.6%</td>
+              <td>海外重度依赖 Steam，但点击→进游仅 <b>14.2%</b>（登录+组件+弱网层层掉）→ <b>7.1 Steam 直连与弱网兜底</b></td>
+            </tr>
+            <tr>
+              <td class="bold nw">游戏下载完成率 / 边下边玩</td>
+              <td class="r good">87.7% / 22.1%</td>
+              <td class="r">71.5% / 0.8%</td>
+              <td class="r bad">58.3% / 0.7%</td>
+              <td>海外 C 组超 4 成下载中断；国内另有秒玩云游兜底，海外无云游却有 <b>6 万 C 组误点秒玩</b> → <b>7.1 清理海外无效入口</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 观点 4 -->
+      <div class="claim">
+        <span class="num">结论 4</span>
+        <div class="txt">
+          海外玩不上是「新客上手 + 天玑/低端芯片 + 坑洞游戏」三层叠加
+          <span class="sub-txt">下钻三层证据：① 同版本老客成功率是新客 2 倍+；② 同款旗舰跨区差 49pp 且海外天玑比骁龙腰斩；③ 海外新客大量误点 0%–3% 坑洞游戏：</span>
+        </div>
+      </div>
+
+      <div class="fig" style="max-width:680px;margin:10px auto 12px">
+        <img src="images/chart2_新老用户成功率.png" alt="新老用户成功率对比" onclick="openZoom(this.src)">
+        <div class="cap">下钻 1：6.3.2 无版本退化；海外非 C 组老客 47.9% vs 新客 22.7%，说明内核本身能跑，新客卡在首次上手。</div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>下钻 2 · 型号 / 芯片 / 游戏（近 30 天）</th><th>国内表现</th><th>海外非 C 组表现</th><th>海外 C 组表现</th><th>对应策略</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="bold nw">同款旗舰跨区<br><span style="font-weight:400;color:var(--muted)">排除芯片因素</span></td>
+              <td>S25U 国行 <b>78.6%</b><br>S24U 国行 <b>75.3%</b></td>
+              <td>S25U 海外 <b class="bad">29.6%</b><br>S24U 海外 <b class="bad">28.3%</b></td>
+              <td>S25U 海外 <b class="bad">27.1%</b><br>S24U 海外 <b class="bad">28.0%</b></td>
+              <td>纯启动方式与登录/供给差距 → <b>7.1 拆墙+预配</b></td>
+            </tr>
+            <tr>
+              <td class="bold nw">CPU 芯片结构<br><span style="font-weight:400;color:var(--muted)">Top12 热门机</span></td>
+              <td>清一色骁龙 8 系旗舰（<b>88–93%</b>）；天玑 9400+ 低 10–12pp（77.8%）；<b class="bad">Y700 五代仅 29.2%</b>（安卓 17 驱动挂）</td>
+              <td><b>骁龙 42–48%</b>（POCO F7 48.2% / 红魔 42.2%）；<b>天玑 8 系腰斩至 22–26%</b>（第一大机 X7 Pro 26.5% / X8 Pro 22.4%）</td>
+              <td>低端 Helio/展锐全军覆没：A07 / Smart 10 <b class="bad">0.0%</b>、Redmi 13C 2.6%；同区骁龙 Neo 10R <b>31.6%</b></td>
+              <td><b>7.0.1</b> 修 Y700 安卓 17；<b>7.1</b> 拦 0% 低端机；<b>7.2</b> 攻坚天玑/Mali</td>
+            </tr>
+            <tr>
+              <td class="bold nw">具体游戏差异<br><span style="font-weight:400;color:var(--muted)">按 game_id*</span></td>
+              <td>自定义 <code>other</code> <b>73.8%</b>（老 68.9%/新 34.0%）；<code>95342</code> <b>62.0%</b>；<code>177162</code> <b>58.6%</b></td>
+              <td><code>other</code> 26.3%（新客仅 <b class="bad">9.5%</b>）；<code>95342</code> 老 27.4% / 新 <b class="bad">10.0%</b>；坑洞游戏 <code>117879</code>(2.8%) / <code>157392</code>(0%)</td>
+              <td><code>other</code> <b class="bad">10.3%</b>；坑洞游戏 <code>10345</code>(0.9%) / <code>158328</code>(0%)；全区 <b>2.4 万人点 <code>gid=-1</code>(0%)</b></td>
+              <td><b>7.0.1</b> 补游戏名映射+清 <code>gid=-1</code>；<b>7.1</b> 坑洞游戏前置避坑</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">*GA4 中 <code>content_name</code> 当前为空，具体游戏按 <code>game_id</code> 统计，7.0.1 需对照后台库补齐游戏名映射。</div>
+    </section>
+
+    <!-- 3. 用户意见与站外测评（紧接数据，解释为什么卡在三道墙） -->
+    <section class="sec" id="s3">
+      <div class="sec-h">
+        <h2>三、用户意见与全网测评反馈：印证“三道墙”与 7.0 回归问题</h2>
+        <span class="sub">意见后台 1,534 条 + 国内社区 + B站 7.0 专项（12 条视频 / 240+ 评论）+ 海外 YouTube / Discord</span>
+      </div>
+
+      <div class="grid2" style="align-items:center">
+        <div class="fig" style="margin:0">
+          <img src="images/chart_feedback_top.png" alt="意见后台1534条主题分布" onclick="openZoom(this.src)">
+        </div>
+        <div>
+          <table style="margin-top:0">
+            <thead><tr><th style="width:22%">核心痛点</th><th>站内外高频反馈（意见后台 + B站 7.0 专项 + 海外）</th></tr></thead>
+            <tbody>
+              <tr><td class="bold">兼容层与老游戏退化</td><td><b>7.0 最高频投诉</b>：兼容层仅剩 <code>proton11</code>，旧版推荐方案全提示版本不符无法用，老游戏打不开被迫回退 6.3.2；联想 Y700 升安卓 17 驱动失效、天玑 8 系/9500m 与玄戒适配不足</td></tr>
+              <tr><td class="bold">SteamOS 功耗与启动</td><td>强拉完整 SteamOS 后台空载飙至 <b>10W</b>，12G/16G 机型内存占用 90%+ 且退出不释放；Steam 掉登录/卡组件安装/报 27·84 闪退，库游戏启动 10–20 次后容器概率损坏</td></tr>
+              <tr><td class="bold">手柄与键鼠失灵</td><td>7.0 手柄改原生识别且 Steam 输入未透传，多款游戏进游手柄无反应（外加双手柄冲突）；后台 83 条键鼠痛点（指针误触左键、战斗视角鼠标失效、触控板缺双指右键）</td></tr>
+              <tr><td class="bold">存储、误充与流失</td><td>无一键清缓存且 7.0 读不到外置 TF 卡；<b>1,503 条(98%)未回，含 62 条误充退款</b>；B 站 125 赞称“装了 DroidDeck 15 分钟删盖世”，但同时认可 7.0 <b>裸连 Steam 快、竖版 HUD、第三方组件导入与部分大作温控改善</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>全网用户核心诉求评估：哪些重要能做，哪些暂不做</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">用户核心诉求</th>
+              <th style="width:20%">来源与热度</th>
+              <th>评估结论（做不做 &amp; 原因）</th>
+              <th class="c" style="width:13%">落地版本</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="bold">7.0 兼容层退化、10W 空载功耗与手柄失灵</td>
+              <td>B站 7.0 最高频投诉；后台 126 条更新/回退</td>
+              <td><span class="badge red">必做</span> 直接导致老客回退 6.3.2 或流失竞品；恢复 Proton 9/10 多兼容层、提供轻量经典模式、修手柄 Xbox360 透传与内存泄漏</td>
+              <td class="c bold">7.0.1</td>
+            </tr>
+            <tr>
+              <td class="bold">Steam 直连免拦截 + 启动失败给原因</td>
+              <td>后台 200+210 条；Discord 最高频</td>
+              <td><span class="badge red">必做</span> 海外 Steam 进游仅 14.2%，先拆盖世手机号登录墙并根治 2.4s 静默退回，给明确报错与一键换配置</td>
+              <td class="c bold">7.1</td>
+            </tr>
+            <tr>
+              <td class="bold">同机型一键最佳配置 &amp; 均帧透明</td>
+              <td>社区 31% 最高诉求；YouTube 高频求配置</td>
+              <td><span class="badge red">必做</span> 直击“进不去/不会调”最大断点；7.1 先上启动前避坑卡与列表均帧，7.2 推一键最佳配置与温控/性能双档</td>
+              <td class="c bold">7.1 / 7.2</td>
+            </tr>
+            <tr>
+              <td class="bold">键鼠与触屏手势微调</td>
+              <td>后台 83 条（误触左键、缺双指右键等）</td>
+              <td><span class="badge green">高性价比</span> 开发量小、直接改善无手柄手机盘体验，走 20% 缺陷通道快速修复</td>
+              <td class="c bold">7.0.1 / 7.1</td>
+            </tr>
+            <tr>
+              <td class="bold">一键清缓存、外置 TF 卡与按需选 DLC</td>
+              <td>后台 57+33 条；B站 7.0 高频吐槽</td>
+              <td><span class="badge green">要做</span> 大作极易占满手机空间；补 9 类空间清理、TF 卡识别与 Steam 按需勾 DLC（USB SSD/NAS 放 7.3）</td>
+              <td class="c bold">7.2</td>
+            </tr>
+            <tr>
+              <td class="bold">天玑 / Mali / 玄戒适配 &amp; 自定义组件</td>
+              <td>社区 1,136 赞绿屏；B站/Discord 高频</td>
+              <td><span class="badge green">要做</span> 优先打穿天玑 Top 机型，同时开放 PanVK/第三方图形组件导入借力发烧友生态</td>
+              <td class="c bold">7.2</td>
+            </tr>
+            <tr>
+              <td class="bold">接入 Xbox 平台（含 Xbox Cloud）</td>
+              <td>国内社区 34 次 + Discord 4 帖</td>
+              <td><span class="badge amber">评估后做</span> 已有独立分支，不挤占 7.1；核清海外地区合规与云游正毛利后再合入</td>
+              <td class="c">7.2 评估</td>
+            </tr>
+            <tr>
+              <td class="bold">接入 EA / Ubisoft / WeGame / Game Pass</td>
+              <td>后台 29 条</td>
+              <td><span class="badge">暂不做</span> 先把 Steam 与本地导入两大主力盘跑通，避免分散 7.1 研发火力</td>
+              <td class="c">本期不做</td>
+            </tr>
+            <tr>
+              <td class="bold">意见后台 98% 未回复与 62 条误充退款</td>
+              <td>意见后台 1,503 条未回（日均 ~100 条）</td>
+              <td><span class="badge amber">分级减负</span> 不逐条人工硬回：提交前 FAQ/自助退款拦截 30–40% + AI 聚类批量回，人工只盯 5% 退款红线（人力省 90%+）</td>
+              <td class="c bold">7.0.1 配套</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">样本来源：意见后台 1,534 条 + 国内社区 + B站 12 条 7.0/竞品视频（240+ 评论）+ 海外 YouTube/Discord；Reddit / 抖音 / 小红书 / 贴吧与 Q 群 786MB 加密备份暂未全量纳入，后续按周人工巡检补录。</div>
+    </section>
+
+    <!-- 4. 竞品实机与横评（看对手怎么解这些痛点） -->
+    <section class="sec" id="s4">
+      <div class="sec-h">
+        <h2>四、竞品对标：五家实机走查、真机 5 款实测与海外横评</h2>
+        <span class="sub">统一真机实测（nubia NX729J 骁龙8Gen2）+ 五家实机对比图 + YouTube 四方横评与 GitHub 数据</span>
+      </div>
+
+      <div class="claim" style="margin-top:0">
+        <span class="num">竞品结论</span>
+        <div class="txt">
+          除 233 乐园外，海外开源竞品普遍偏原生态、页面交互生硬、新用户上手门槛极高
+          <span class="sub-txt">DroidDeck 本地导入藏在 6 层页签、Winlator 满屏底层参数、GameNative 偏极客向。盖世的核心机会是持续强化「从启动 App 到玩上游戏」的顺滑交互——缩短链路、减少摩擦（新用户默认精简模式 + 免盖世号直玩），用低门槛体验拉开代差：</span>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th style="width:12%">环节</th><th style="width:24%">盖世 7.0.1</th><th style="width:22%">DroidDeck 0.8 / GameNative</th><th style="width:22%">Winlator 11.3 / 233 乐园</th><th style="width:20%">落地动作</th></tr></thead>
+        <tbody>
+          <tr><td class="bold">1. 冷启动</td><td>问卷可跳过，但碰 Steam/进库弹盖世登录墙</td><td>零注册直达游戏墙（DroidDeck 90秒登 Steam）</td><td>Winlator 零注册；233 3页引导+强更</td><td class="bold">7.1 免盖世账号直玩 + 精简模式</td></tr>
+          <tr><td class="bold">2. 导入</td><td>4 种本地导入同页聚合，体验最好</td><td>GameNative 列表直出<b>同机型成功比与均帧</b>（如 29FPS / 505:2）</td><td>233 单独 PC Tab，先下引擎</td><td class="bold">7.1 导入提首屏+透出均帧</td></tr>
+          <tr><td class="bold">3. 权限</td><td>直跳系统设置要全盘权限，没解释用途</td><td>DroidDeck 页内先说明；GameNative 用 <b>SAF 免全盘权限</b></td><td>233 走系统目录授权，限制多</td><td class="bold">7.1 页内说明 / 7.2 SAF</td></tr>
+          <tr><td class="bold">4. Steam</td><td>先拦盖世手机号登录</td><td>直连 Steam，提前测显卡报组件包体</td><td>233 强制登录 + 实名</td><td class="bold">7.1 直连 + 预检</td></tr>
+          <tr><td class="bold">5. 失败</td><td>实测 2.4s 报 <code>libvfsExists=false</code> <b>静默退回无弹窗</b></td><td>DroidDeck 9 类清空间；GameNative 自动下组件</td><td>Winlator 跑通 3/5 款；233 超时黑屏</td><td class="bold">7.0.1 修静默退回 / 7.1 自救</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note" style="background:var(--red-bg);border:1px solid #f5c2be;border-radius:6px;padding:9px 12px;color:#5c1914;margin:10px 0 12px">
+        <b>统一真机 5 款本地游戏实测（nubia NX729J / 骁龙 8 Gen 2 / 90Hz，测《丝之歌》《Hades》《死亡细胞》《茶杯头》《土豆兄弟》）：</b>
+        盖世 v7.0.1 全部扫出并标“完美兼容”，但点启动均在 <b>2.4 秒报 <code>libvfsExists=false</code> 静默退回详情页（无任何报错提示）</b>；同机 Winlator v11.3 跑通 3/5 款（合成 77–86 FPS 贴满 90Hz）；GameNative 自动下载组件后跑通《茶杯头》。
+      </div>
+
+      <div class="tabs" id="shotTabs">
+        <button class="tab-btn active" data-step="1">1. 冷启动与首屏（5家）</button>
+        <button class="tab-btn" data-step="2">2. 找游戏与导入（5家）</button>
+        <button class="tab-btn" data-step="3">3. 权限与目录（5家）</button>
+        <button class="tab-btn" data-step="4">4. 配置与参数（5家）</button>
+        <button class="tab-btn" data-step="5">5. 失败与存储（5家）</button>
+        <button class="tab-btn ghost" id="toggleAllShots">展开全部 5 张</button>
+      </div>
+      <div id="shotsWrap">
+        <div class="shot-panel active" data-panel="1"><div class="shot-card"><img src="images/对比截图/cmp_01_launch_home.png" onclick="openZoom(this.src)"><div class="cap"><b>五家冷启动：</b>盖世问卷可跳过但进库/连 Steam 弹登录墙，233 弹强更；GameNative / Winlator / DroidDeck 均零注册直达工作区。</div></div></div>
+        <div class="shot-panel" data-panel="2"><div class="shot-card"><img src="images/对比截图/cmp_02_acquire_import.png" onclick="openZoom(this.src)"><div class="cap"><b>五家导入入口：</b>盖世 4 种导入同层聚合最直观；GameNative 列表直接透出社区实测均帧与成功比；DroidDeck 胜在 11+ 商店聚合。</div></div></div>
+        <div class="shot-panel" data-panel="3"><div class="shot-card"><img src="images/对比截图/cmp_03_permission_picker.png" onclick="openZoom(this.src)"><div class="cap"><b>五家权限选择：</b>DroidDeck 页内先说明再跳设置；GameNative 走 SAF 绕开高危全盘文件权限，降低新客拒绝率。</div></div></div>
+        <div class="shot-panel" data-panel="4"><div class="shot-card"><img src="images/对比截图/cmp_04_emulator_config.png" onclick="openZoom(this.src)"><div class="cap"><b>五家配置与预检：</b>DroidDeck 直连 Steam 并提前测显卡报组件大小；7.1 需把盖世配置前移为“免调参默认最优 + 一键切换”。</div></div></div>
+        <div class="shot-panel" data-panel="5"><div class="shot-card"><img src="images/对比截图/cmp_05_launch_failure_storage.png" onclick="openZoom(this.src)"><div class="cap"><b>五家失败与存储：</b>盖世 2.4s 静默退回最伤留存，233 超时黑屏；7.0.1 必出报错原因与自救动作，7.2 补 9 类空间清理。</div></div></div>
+      </div>
+
+      <h3>海外四方横评（GitHub 热度 + 玩家真实评价）</h3>
+      <div class="claim" style="margin:8px 0 10px">
+        <span class="num">横评结论</span>
+        <div class="txt">
+          海外竞品已转向“开箱透明 + 温控/异常兜底”，对我们核心是「借鉴 3 点、避坑 2 点」
+          <span class="sub-txt"><b>借鉴：</b>① 列表直出同机型均帧/成功比 + 一键配置与 9 类清空间（GameNative / DroidDeck）；② Steam 云同步失败给 3 个兜底按钮 + 手机/掌机分档控温（Ludashi / DroidDeck）；③ 7.0.1 保多兼容层与精简模式、7.1 免盖世号直玩。　<b>避坑：</b>绝不重演 GameNative 的 AI 误报乱弹窗，也不盲目拉帧导致手机过热。</span>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th style="width:17%">产品</th><th style="width:13%">热度/下载</th><th style="width:30%">玩家觉得好在哪</th><th style="width:24%">吐槽最多的问题</th><th style="width:16%">借鉴 / 避坑</th></tr></thead>
+        <tbody>
+          <tr><td class="bold">DroidDeck 0.8</td><td>9 天 <b>30.5万</b></td><td>同配置帧率最高；90 秒一键登 Steam；全开源无广告不收集数据；支持随时存/读档</td><td>费电发烫，手机无散热扛不住</td><td>一键配置、降频档位、9 类清空间</td></tr>
+          <tr><td class="bold">Winlator Ludashi 5.0</td><td>单版 <b>10.8万</b></td><td>最省电不烫手；重写底层渲染，带开源插帧（30 补 60 帧）与离线直启</td><td>新手上手仍偏复杂</td><td>Steam 云同步失败给 3 个兜底按钮</td></tr>
+          <tr><td class="bold">GameNative 1.4.2</td><td>单版 <b>5.0万</b></td><td>温控最好；<b>列表直出同机型均帧/成功比</b>；SAF 免全盘权限；已修 Android 17 闪退</td><td><b>AI 误报乱弹窗被骂惨，紧急加了关闭开关</b></td><td>透出均帧/成功比；<b>绝不乱弹 AI 弹窗</b></td></tr>
+          <tr><td class="bold">GameHub 7.0</td><td>单条评测 1.6万</td><td>SteamOS 界面吸睛；海内外认可“不用折腾”方向</td><td><b>海外玩家自发做了去登录精简版 <code>GameHub Lite</code></b>；7.0 老游戏打不开、W 键卡死、2.4s 静默退回</td><td>7.0.1 保多兼容层 + 精简模式开关；7.1 免盖世号直玩</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. 破局思路：核心壁垒、AI 与租号/CDKey 整合 -->
+    <section class="sec" id="s5">
+      <div class="sec-h">
+        <h2>五、破局思路：核心壁垒、AI 接入与租号/CDKey 整合</h2>
+        <span class="sub">竞品全免费，放弃极客调参党与泛社区，聚焦开源抄不走的 3 条核心壁垒</span>
+      </div>
+
+      <div class="moat-list">
+        <div class="moat-card">
+          <div class="moat-head"><h4>壁垒 1｜透明「同机型实证配置 + 共享着色器 CDN + 失败就地自救」</h4><span class="badge">数据与体验</span></div>
+          <div class="moat-cols">
+            <div><div class="mc-lbl">开源短板</div>DroidDeck 不收集数据等于盲飞；GameNative 社区配置过期不维护；开源个人扛不住真机集群与全球着色器 CDN 带宽成本。</div>
+            <div><div class="mc-lbl">盖世做法</div>用 377 万月活实跑数据 + 20.2 万配置分享，按「手机型号×散热形态（手机均衡/掌机满血）」自动下发最优档并叠加<b>共享预编译着色器 CDN</b>（消灭首玩编译卡顿）；<b>透明匿名开关</b>化解海外隐私反感，闪退就地一键换备选。</div>
+            <div><div class="mc-lbl">验收</div>零调参首启成功率 ↑；老游戏退化率 = 0。</div>
+          </div>
+        </div>
+
+        <div class="moat-card green">
+          <div class="moat-head"><h4>壁垒 2｜「手柄 + 散热背夹 + 模拟器」三端固件联动 &amp; 厂商通用 SDK</h4><span class="badge green">软硬与渠道</span></div>
+          <div class="moat-cols">
+            <div><div class="mc-lbl">开源短板</div>无硬件供应链，只走通用手柄协议（小鸡 G9 当普通手柄用留不住人），也管不了手机散热背夹。</div>
+            <div><div class="mc-lbl">盖世做法</div>打通小鸡固件三端联动：按游戏自动切背键/震动/死区、专属键不碰屏呼控台、<b>模拟器温度实时联动散热背夹无感变频</b>（直击手机发烫掉帧），12.3 万布局随号走；手机厂合作（realme/红魔/联想/vivo/荣耀）收敛为<b>1 套通用 SDK</b>，拒接非标外包。</div>
+            <div><div class="mc-lbl">验收</div>同机型手柄/预装留存溢价 ↑；单厂投入可控。</div>
+          </div>
+        </div>
+
+        <div class="moat-card amber">
+          <div class="moat-head"><h4>壁垒 3｜「本地免费 + 租号/CDKey + 正毛利云游」内容与变现闭环</h4><span class="badge amber">内容与造血</span></div>
+          <div class="moat-cols">
+            <div><div class="mc-lbl">开源短板</div>无商业主体碰不了版权与租号/发码，也养不起云电脑算力；无包新客直接卡死。</div>
+            <div><div class="mc-lbl">盖世做法</div><b>按算力一刀切：</b>本机跑和串流永久 0 元；无 Steam 号新客直接承接<b>低价租号（上号器一键登）→ 单游戏买断/CDKey</b>（用玩家本地手机跑，<b>0 云算力成本</b>）；低端机再导国内正毛利云游（54.2% 毛利，存档互通），海外用零成本串流兜底。</div>
+            <div><div class="mc-lbl">验收</div>无包新客首玩率 ↑；租号/CDKey+云游净毛利 &gt; 0。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <h3 style="margin-top:0">AI 接入 3 大评估维度（内部重度用、外部隐形用）</h3>
+          <table>
+            <thead><tr><th style="width:24%">维度（类比大模型）</th><th style="width:38%">玩家感知</th><th style="width:38%">内部/AI 指标与红线</th></tr></thead>
+            <tbody>
+              <tr><td class="bold">1. 开玩效率<br><span style="color:var(--muted);font-weight:400">(响应速度)</span></td><td>少步骤、点击→进游率 ↑</td><td>L1 查表(0ms)+L2 规则(&lt;100ms) 解决 <b>≥90%</b>，不卡启动</td></tr>
+              <tr><td class="bold">2. 一次稳玩率<br><span style="color:var(--muted);font-weight:400">(聪明程度)</span></td><td>免调参直接玩；失败主动定位并自动改配置/补文件</td><td>AI 相对 L2 的<b>二次进游净增量</b>；仅白名单修改+自动备份；兜底日志回流反哺壁垒</td></tr>
+              <tr><td class="bold">3. 零门槛免费<br><span style="color:var(--muted);font-weight:400">(资费与成本)</span></td><td>无 AI 订阅墙、仅真实失败触发不乱弹窗</td><td>国内接 WB 等大模型控成本；脱敏授权传日志，崩率升即熔断</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-top:0">中长期 4 条延伸壁垒（7.2–7.3 叠加）</h3>
+          <table>
+            <thead><tr><th style="width:32%">延伸壁垒</th><th>解决什么开源盲区</th></tr></thead>
+            <tbody>
+              <tr><td class="bold">4. 跨端云存档 + 联机</td><td>海外 77.5% 本地导入游戏无云同步；打通 <b>Android ↔ Mac 通用云存档/即时存档</b>（衔接 Mac 租号/上号器）与 P2P 联机中继</td></tr>
+              <tr><td class="bold">5. 纯手机触屏工程</td><td>开源只伺候手柄极客；用 20.2 万云布局打磨 FPS 防误触/RTS 双指右键</td></tr>
+              <tr><td class="bold">6. 天玑/Mali 原厂适配</td><td>借手机厂拿原厂驱动 + 自动化机房，打穿天玑 8300/9500</td></tr>
+              <tr><td class="bold">7. 合规官方 Demo</td><td>空库放 1–2 款小体积免登录官方试玩，配“试玩→租号/CDKey”转化</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 落地规划：一行一功能点总表（问题 → 功能 → MVP示意图） -->
+    <section class="sec" id="s6">
+      <div class="sec-h">
+        <h2>六、落地规划：问题对应、功能点与 MVP 示意图总表</h2>
+        <span class="sub">一行一个功能点，逐项对应前文问题，并将 MVP 示意图直接跟在功能点后</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%">版本 &amp; 目标</th>
+              <th style="width:21%">对应前文问题</th>
+              <th style="width:29%">功能点与做法（一行一项）</th>
+              <th style="width:36%">MVP 示意图 / 落地形态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 7.0.1 -->
+            <tr>
+              <td rowspan="3" class="bold" style="background:#fafbfd">
+                7.0.1 全量<br><span class="badge">护栏替换</span>
+                <div style="font-weight:400;font-size:11.8px;color:var(--ink-2);margin-top:6px;line-height:1.5">
+                  <b>平稳替换 6.3.2</b><br>启动成功 ≥6.3.2（国内新客 ≥63.5%）；稳态 7 天拉无抽样基线
+                </div>
+              </td>
+              <td>【呼应结论 4 + 反馈】7.0 仅剩 <code>proton11</code> 致老游戏打不开；真机 2.4s <code>libvfsExists=false</code> 静默退回；SteamOS 空载 10W / 内存泄漏；<b>Y700 五代成功率掉至 29.2%</b>（安卓 17 驱动挂）；手柄未透传</td>
+              <td><b>1. 局测回归清零 + 精简模式初版 + Y700 安卓 17 攻坚</b><br>恢复 Proton 9/10 多兼容层与旧方案；<b>设置内加「精简模式」开关</b>（新用户默认开启、关 SteamOS 重后台压降 10W 空载，后续可引导切完整版）；修 <code>libvfs</code> 静默退回、手柄透传与 Y700 安卓 17 驱动</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>7.0.1 止血 · 精简模式</span><span>新客默认开</span></div>
+                  <div class="ui-banner" style="margin-bottom:5px"><span><b>精简模式(Lite)</b>：关重后台/藏社区</span><span class="ui-btn ok">默认开启</span></div>
+                  <div class="ui-banner"><span>缺 <code>libvfs</code> 自动补拉 ｜ 恢复 <b>Proton 11/10/9</b></span></div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>【呼应结论 2/4】<code>game_source</code> / <code>content_name</code> 为空；全区 <b>2.4 万人点 <code>gid=-1</code>（0% 成功）</b>；缺 <code>fail_reason</code> 与硬件分层公参</td>
+              <td><b>2. P0 埋点补齐 + 清理 <code>gid=-1</code> 空入口</b><br>补 <code>fail_reason</code> / <code>device_tier</code> / <code>game_source</code> / <code>game_id</code> 游戏名映射；排查并清理 2.4 万次 <code>gid=-1</code> 无效入口；稳态 7 天锁无抽样基线</td>
+              <td>
+                <div class="ai-tiers">
+                  <div class="ai-tier"><b>硬件探针</b>芯片/RAM/Vulkan</div>
+                  <div class="ai-tier"><b>路径区分</b>补 game_source</div>
+                  <div class="ai-tier"><b>基线锁标</b>稳态 7 天无抽样</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>意见后台 98%（1,503 条）未回含 62 退款；发版易老游戏退化；新游偶发 1.2G 残包</td>
+              <td><b>3. 内部 AI P0（客诉减负 + 回归门禁）+ 包体校验</b><br>反馈页 FAQ/自助退款拦截 30–40%，AI 多语批量回，人工只盯 5% 退款；组件升级前 AI 自动比对跑测日志 Diff；新游上架 MD5 校验</td>
+              <td>
+                <div class="ai-tiers">
+                  <div class="ai-tier"><b>自助拦截 ~35%</b>FAQ + 自助退款</div>
+                  <div class="ai-tier"><b>AI 批回 ~60%</b>聚类多语模板回</div>
+                  <div class="ai-tier"><b>人工仅盯 5%</b>退款红线 48h 闭环</div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 7.1 -->
+            <tr>
+              <td rowspan="4" class="bold" style="background:#fff">
+                7.1<br><span class="badge red">P0 主线</span>
+                <div style="font-weight:400;font-size:11.8px;color:var(--ink-2);margin-top:6px;line-height:1.5">
+                  <b>海外非 C 组首玩打穿</b><br>海外 D0 体验率 <b>3.8%→5.0%+</b>；Steam 进游 <b>14.2%→30%+</b>；护栏：D0 成功人数不降
+                </div>
+              </td>
+              <td>【呼应结论 3 第一墙】6.0 仅做浏览免登，点 Steam/下组件仍拦登录致海外 <b>28.4%–33.2% 直接点叉 <code>login_dismiss</code></b>（叠加 40.9 万双重登录墙，催生 <code>GameHub Lite</code>）；本地导入 77.5% 却藏深层</td>
+              <td><b>4. 免盖世账号直玩 + 新客默认精简模式 + 导入提首屏</b><br>本地导入、直连 Steam、下组件与游玩<b>全程免盖世号</b>；<b>新用户默认开启精简模式</b>（只留核心游玩缩短链路，玩上首局后再渐进引导开启完整版功能，设置随时切换）；4 种导入提首屏 + 透出同机型均帧/通过率</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>精简模式（新客默认）</span><span>免盖世号直玩</span></div>
+                  <div class="split-tabs" style="margin-bottom:5px">
+                    <div class="stab" style="border-color:#60a5fa"><span class="st-t" style="color:#93c5fd">📂 导入本机游戏</span><span class="st-s">首屏直达 · 权限页内说明</span></div>
+                    <div class="stab" style="border-color:#60a5fa"><span class="st-t" style="color:#93c5fd">🎮 直连 Steam</span><span class="st-s">不拦盖世号 · 无双重墙</span></div>
+                  </div>
+                  <div class="ui-banner"><span>首局完成后可引导：<b>开启完整版功能（社区/云游）</b></span></div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>【呼应结论 3/4】海外本地导入仅 24.9%/16.2% 且 57 条找不到主 <code>.exe</code>；同款 <code>gid=95342</code> 新客 10% vs 老客 27.4%；83 条键鼠误触</td>
+              <td><b>5. 启动前透明离线预配（0 在线 AI）</b><br>端侧规则自动认主 <code>.exe</code> + 启动前一行同机型避坑卡（默认开防绿屏/防误触，可一键还原，进游后绝不弹窗）</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>启动前预配</span><span>0 在线 AI · 不弹窗</span></div>
+                  <div class="ui-banner" style="margin-bottom:5px"><span>已自动定位启动文件：<code>GameMain.exe</code></span><span class="ui-btn ok">免手动找</span></div>
+                  <div class="ui-banner"><span><b>同机型避坑：</b>已默认防绿屏 + 关误触左键</span><span class="ui-btn">一键还原</span></div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>【呼应结论 3/4】C 组 Helio/展锐 0%–6% 机型盲跑；<b>6 万 C 组误点无海外云游的秒玩入口</b>；海外新客误点 0%–3% 坑洞游戏（<code>117879</code>/<code>157392</code>/<code>10345</code>）</td>
+              <td><b>6. 硬件分级拦截 + L1/L2 失败自救 + 清理海外坑洞/误触入口</b><br>0% 低端机硬阻断并给串流出口；海外隐藏无效秒玩入口、0%–3% 坑洞游戏前置灰显避坑；失败原位弹窗报原因 + 一键切高通过率备选配置</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>启动异常诊断（原位弹窗）</span><span>原配置已备份</span></div>
+                  <div class="ui-modal">
+                    <div style="color:#fca5a5;font-weight:700">⚠ 启动失败：当前驱动不支持 DX12</div>
+                    <div style="color:#cbd5e1;font-size:11px;margin-top:2px">同机型 128 人验证：备选驱动 B 通过率 91%</div>
+                    <div class="ui-btns"><span class="ui-btn pri">一键换配置重试</span><span class="ui-btn warn">切云游/串流</span></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>【呼应结论 3 第二墙】海外 Steam 进游仅 14.2%、下载完成率仅 58.3%–71.5%（国内 87.7%）；无包无 Steam 号新客进库空白</td>
+              <td><b>7. Steam 弱网兜底 + 租号/CDKey 入口整合</b><br>合并引擎/组件下载并标大小、补断点续传；云同步失败借鉴 Ludashi 给「重试/不同步直进/取消」；空库与详情页透出租号/CDKey（零云算力承接无包客）</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>Steam 兜底 &amp; 无号承接</span><span>0 云算力</span></div>
+                  <div class="ui-banner" style="margin-bottom:5px"><span>云同步超时：</span><span><span class="ui-btn pri">重试</span> <span class="ui-btn">不同步直进</span></span></div>
+                  <div class="ui-banner"><span>无 Steam 号？<b>低价租号 / 买 Key 本地直玩</b></span><span class="ui-btn warn">去选游戏</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 7.2 -->
+            <tr>
+              <td rowspan="4" class="bold" style="background:#fafbfd">
+                7.2<br><span class="badge amber">P1 扩盘</span>
+                <div style="font-weight:400;font-size:11.8px;color:var(--ink-2);margin-top:6px;line-height:1.5">
+                  <b>能玩的机型/游戏变多</b><br>点击→成功：海外非 C <b>36%→45%</b>、国内 <b>68%→72%</b>；护栏：成功 UV/DAU
+                </div>
+              </td>
+              <td>【呼应结论 4 芯片下钻】海外第一大机型 <code>POCO X7 Pro</code>(天玑 8400-U <b>26.5%</b>) 与 <code>X8 Pro</code>(22.4%) 比同区骁龙(48.2%)<b>直接腰斩</b>；国内天玑 9400+ 低 10–12pp；社区 31% 要一键最佳配置</td>
+              <td><b>8. 天玑/Mali 专项攻坚 + 一键最佳配置 + 共享着色器 CDN + 手机/掌机分档</b><br>重点攻关天玑 8300/8400/9400+ 适配并开放 PanVK 自定义导入；按机型×散热形态自动下发配置；共享着色器 CDN 消灭首玩卡顿</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>本机已匹配最佳配置</span><span>着色器 CDN</span></div>
+                  <div class="ui-banner" style="margin-bottom:5px"><span>运行档位：<b>[手机均衡·控温]</b> / 掌机满血</span><span class="ui-btn ok">已生效</span></div>
+                  <div class="ui-banner"><span>已预载共享着色器缓存，免首次编译掉帧</span></div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>B 站 125 赞“Y700+小鸡 G9 15 分钟删盖世”（小鸡被当通用 HID）；手机玩 3A 发热降频</td>
+              <td><b>9. 「手柄 + 散热背夹 + 模拟器」三端固件联动</b><br>按游戏自动下发背键/震动/死区；专属键不碰屏呼出局内控台；温度实时联动散热背夹无感变频；12.3 万布局三端共用</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>战神 48FPS · 41°C</span><span>🎮 小鸡 G8 + 背夹联动</span></div>
+                  <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:7px;align-items:center">
+                    <div style="background:#0f172a;border-radius:5px;padding:8px;text-align:center;color:#64748b;font-size:10.5px;border:1px dashed #334155">游戏主画面<br>方向键控右侧浮层</div>
+                    <div style="background:#1e293b;border-radius:5px;padding:6px 8px;border:1px solid #38bdf8;font-size:10.8px;line-height:1.65">
+                      <b style="color:#7dd3fc">专属键免触屏控台</b><br>
+                      • 背夹：已随温度自动变频<br>
+                      • 手柄：背键/死区已自动下发<br>
+                      • 快捷：随时存档 ｜ 换配置
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>【呼应壁垒 1】L1/L2 确定性规则覆盖不到的 ~10% 长尾未知失败，用户不会看日志、也不会手动改配置文件/补缺失文件</td>
+              <td><b>10. AI 启动助手闭环（失败主动发起 + 自动修复 + 日志回流反哺壁垒）</b><br>确认真实启动失败时<b>主动发起</b>（杜绝 0-FPS 误判）；国内接入 <b>WB 等大模型能力</b>自动分析日志定位根因、在白名单范围内自动修改配置/补齐缺失文件（改前自动备份可一键还原）；仍无法解决则<b>兜底上报脱敏日志至官方</b>，定期聚类沉淀进同机型实证库，持续加厚壁垒 1</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>AI 启动助手（失败主动发起）</span><span>国内接 WB 等</span></div>
+                  <div class="ui-modal" style="margin-bottom:5px">
+                    <div style="color:#93c5fd;font-weight:700">🤖 已定位失败原因：缺少 DX 运行库且配置冲突</div>
+                    <div style="color:#cbd5e1;font-size:11px;margin-top:2px">已自动备份原配置，可一键补文件并修改参数重试</div>
+                    <div class="ui-btns"><span class="ui-btn ok">自动修复并启动</span><span class="ui-btn">上报日志给官方</span></div>
+                  </div>
+                  <div class="ai-tiers">
+                    <div class="ai-tier"><b>1. 失败主动起</b>真实崩溃触发</div>
+                    <div class="ai-tier"><b>2. 自动改文件</b>白名单+可回滚</div>
+                    <div class="ai-tier"><b>3. 日志反哺</b>定期入实证库</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>无包新客 D0 流失；7.0 读不到外置 TF 卡、缺一键清缓存、全盘权限易拒授；按需选 DLC 诉求</td>
+              <td><b>11. 租号/CDKey 一键登 + 官方 Demo + 存储导入升级</b><br>租号上号器一键登→买断双履约；空库 1–2 款小体积免登官方 Demo；SAF 免全盘导入 + 9 类空间清理 + 外置 TF 卡 + 按需选 DLC</td>
+              <td>
+                <div class="phone" style="padding:9px 11px">
+                  <div class="phone-bar"><span>供给与存储管家</span><span>TF 卡 / SAF</span></div>
+                  <div class="ui-banner" style="margin-bottom:5px"><span>空库试玩：<b>官方 Demo 免登</b> ｜ <b>租号一键登</b></span></div>
+                  <div class="ui-banner"><span>着色器 / 组件 / 容器 <b>9 类一键清理</b>（支持 TF 卡）</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 7.3 -->
+            <tr>
+              <td rowspan="2" class="bold" style="background:#fff">
+                7.3<br><span class="badge">P2 暂缓</span>
+                <div style="font-weight:400;font-size:11.8px;color:var(--ink-2);margin-top:6px;line-height:1.5">
+                  <b>回访与生态放大</b><br>成功新客 D1 留存 +5pp（7.1/7.2 达标后再排）
+                </div>
+              </td>
+              <td>手机厂定制包（联想/红魔/realme/vivo/荣耀）多分支维护成本高</td>
+              <td><b>12. OEM 统一 Core SDK</b><br>收编各手机厂分支，差异收敛为薄插件与云端机型策略，拒接非标外包</td>
+              <td>
+                <div class="ai-tiers">
+                  <div class="ai-tier"><b>1 套 Core SDK</b>统一引擎主干</div>
+                  <div class="ai-tier"><b>云端策略</b>机型差异配置化</div>
+                  <div class="ai-tier"><b>批量预装</b>零分支维护</div>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>9–12 月老客时长降 16.6%、次月流失升 10pp；海外本地导入游戏无云同步</td>
+              <td><b>13. Android ↔ Mac 通用云存档/即时存档 + 回访工具</b><br>衔接 Mac 租号/上号器跨端续玩；心愿单适配提醒、软限帧温控状态机、好友联机与外置 SSD/NAS 读取</td>
+              <td>
+                <div class="ai-tiers">
+                  <div class="ai-tier"><b>手机本地/租号</b>游戏进度自动云存</div>
+                  <div class="ai-tier"><b>即时存档</b>随玩随存不丢档</div>
+                  <div class="ai-tier"><b>Mac 跨端续玩</b>同账号无缝接力</div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="放大预览">
+</div>
+
+<script>
+function openZoom(src){document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').classList.add('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('lightbox').classList.remove('open');});
+const wrap=document.getElementById('shotsWrap'),tabs=document.querySelectorAll('#shotTabs .tab-btn[data-step]'),panels=document.querySelectorAll('#shotsWrap .shot-panel'),toggleAll=document.getElementById('toggleAllShots');
+tabs.forEach(btn=>btn.addEventListener('click',()=>{wrap.classList.remove('shots-all');toggleAll.textContent='展开全部 5 张';tabs.forEach(b=>b.classList.remove('active'));btn.classList.add('active');const s=btn.getAttribute('data-step');panels.forEach(p=>p.classList.toggle('active',p.getAttribute('data-panel')===s));}));
+toggleAll.addEventListener('click',()=>{const isAll=wrap.classList.toggle('shots-all');toggleAll.textContent=isAll?'收起为单步切换':'展开全部 5 张';if(isAll){tabs.forEach(b=>b.classList.remove('active'));}else{tabs[0].classList.add('active');panels.forEach((p,i)=>p.classList.toggle('active',i===0));}});
+const navLinks=document.querySelectorAll('.aside a'),secs=Array.from(navLinks).map(a=>document.querySelector(a.getAttribute('href')));
+const obs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}});},{rootMargin:'-15% 0px -70% 0px'});
+secs.forEach(s=>s&&obs.observe(s));
+</script>
+</body>
+</html>
